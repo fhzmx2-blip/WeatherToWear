@@ -11,6 +11,7 @@
             password,
             nickname,
             gender,
+            region_code,
             created_at
         FROM member
         WHERE member_id = #{memberId}
@@ -21,13 +22,15 @@
             member_id,
             password,
             nickname,
-            gender
-            )
+            gender,
+            region_code
+        )
         VALUES (
             #{member_id},
             #{password},
             #{nickname},
-            #{gender}
+            #{gender},
+            #{region_code}
         )
     </insert>
 

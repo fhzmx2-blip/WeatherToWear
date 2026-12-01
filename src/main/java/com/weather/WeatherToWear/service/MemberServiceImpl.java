@@ -36,7 +36,7 @@ public class MemberServiceImpl implements MemberService {
         }
         String accessToken = jwtTokenProvider.createAccessToken(member.getMember_id());
 
-        return new LoginResponse(accessToken, member.getNickname());
+        return new LoginResponse(accessToken, member.getNickname(), member.getRegion_code());
     }
 
     @Override
@@ -46,6 +46,7 @@ public class MemberServiceImpl implements MemberService {
         String password = signupRequest.getPassword();
         String nickname = signupRequest.getNickname();
         String gender = signupRequest.getGender();
+        String regionCode = signupRequest.getRegion_code();
 
         if (memberId == null || !memberId.matches(MEMBER_ID_PATTERN)) {
             throw new IllegalArgumentException("아이디는 영문과 숫자를 사용해 3~10자로 입력해 주세요.");
@@ -62,6 +63,9 @@ public class MemberServiceImpl implements MemberService {
         if (gender == null || gender.isBlank()) {
             throw new IllegalArgumentException("성별을 선택해 주세요.");
         }
+        if (regionCode == null || regionCode.isBlank()) {
+            throw new IllegalArgumentException("지역을 선택해 주세요.");
+        }
 
         String encodedPassword = passwordEncoder.encode(password);
 
@@ -70,6 +74,7 @@ public class MemberServiceImpl implements MemberService {
         member.setPassword(encodedPassword);
         member.setNickname(nickname);
         member.setGender(signupRequest.getGender());
+        member.setRegion_code(regionCode);
 
         memberMapper.insertMember(member);
     }

@@ -8,4 +8,5 @@ public class SignupRequest {
     private String password;
     private String nickname;
     private String gender;
+    private String region_code;
 }

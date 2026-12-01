@@ -11,4 +11,5 @@ public class MemberVO {
     private String nickname;
     private String gender;
     private LocalDateTime created_at;
+    private String region_code;
 }
