@@ -7,6 +7,8 @@ import java.time.LocalDateTime;
 public class BoardVO {
 
     private Long board_id;
+    //아래는 게시판 표시용 board_number
+    private Long board_number;
     private String member_id;
     private String nickname;
     private String title;

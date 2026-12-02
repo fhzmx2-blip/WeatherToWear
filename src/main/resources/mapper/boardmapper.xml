@@ -33,16 +33,22 @@
 
     <select id="selectBoardList"
             resultType="com.weather.WeatherToWear.vo.BoardVO">
-        SELECT *
+
+        SELECT
+        board.*,
+        ROW_NUMBER() OVER (
+        ORDER BY board.created_at DESC, board.board_id DESC
+        ) AS board_number
         FROM board
+
         <where>
             <if test="keyword != null and keyword != ''">
                 <choose>
                     <when test="searchType == 'all'">
                         AND (
-                            title LIKE CONCAT('%', #{keyword}, '%')
-                            OR content LIKE CONCAT('%', #{keyword}, '%')
-                            OR nickname LIKE CONCAT('%', #{keyword}, '%')
+                        title LIKE CONCAT('%', #{keyword}, '%')
+                        OR content LIKE CONCAT('%', #{keyword}, '%')
+                        OR nickname LIKE CONCAT('%', #{keyword}, '%')
                         )
                     </when>
 
@@ -60,8 +66,10 @@
                 </choose>
             </if>
         </where>
-        ORDER BY created_at DESC
+
+        ORDER BY created_at DESC, board_id DESC
         LIMIT #{pageSize} OFFSET #{offset}
+
     </select>
 
     <select id="selectBoardDetail" resultType="com.weather.WeatherToWear.vo.BoardVO">
@@ -71,22 +79,22 @@
 
     <insert id="insertBoard" parameterType="com.weather.WeatherToWear.vo.BoardVO" useGeneratedKeys="true" keyProperty="board_id">
         INSERT INTO board (
-        member_id,
-        nickname,
-        title,
-        content,
-        image_url,
-        image_public_id,
-        image_size
+            member_id,
+            nickname,
+            title,
+            content,
+            image_url,
+            image_public_id,
+            image_size
         )
         VALUES (
-        #{member_id},
-        #{nickname},
-        #{title},
-        #{content},
-        #{image_url},
-        #{image_public_id},
-        #{image_size}
+            #{member_id},
+            #{nickname},
+            #{title},
+            #{content},
+            #{image_url},
+            #{image_public_id},
+            #{image_size}
         )
     </insert>
 

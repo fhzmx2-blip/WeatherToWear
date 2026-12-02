@@ -36,7 +36,7 @@ public class MemberServiceImpl implements MemberService {
         }
         String accessToken = jwtTokenProvider.createAccessToken(member.getMember_id());
 
-        return new LoginResponse(accessToken, member.getNickname(), member.getRegion_code());
+        return new LoginResponse(accessToken, member.getMember_id(),member.getNickname(), member.getRegion_code());
     }
 
     @Override

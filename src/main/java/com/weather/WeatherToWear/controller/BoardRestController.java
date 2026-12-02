@@ -124,7 +124,6 @@ public class BoardRestController {
 
     @DeleteMapping("/comments/{commentId}")
     public ResponseEntity<Void> deleteComment(
-            @PathVariable Long boardId,
             @PathVariable Long commentId,
             @RequestParam String memberId,
             @AuthenticationPrincipal Jwt jwt) {

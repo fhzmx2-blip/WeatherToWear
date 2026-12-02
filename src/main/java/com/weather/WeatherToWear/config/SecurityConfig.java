@@ -2,6 +2,7 @@ package com.weather.WeatherToWear.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -35,25 +36,25 @@ public class SecurityConfig {
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
-            .exceptionHandling(exception -> exception
-                    .authenticationEntryPoint((request, response, authException) -> {
-                        System.out.println("===== 인증 실패 =====");
-                        System.out.println("요청 URL: " + request.getRequestURI());
-                        System.out.println("요청 메서드: " + request.getMethod());
-                        System.out.println("실패 원인: " + authException.getMessage());
-
-                        response.sendError(
-                                HttpStatus.UNAUTHORIZED.value(),
-                                "인증이 필요합니다."
-                        );
-                    })
-            )
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            System.out.println("===== 인증 실패 =====");
+                            System.out.println("요청 URL: " + request.getRequestURI());
+                            System.out.println("요청 메서드: " + request.getMethod());
+                            String authorization = request.getHeader("Authorization");
+                            System.out.println("Authorization 존재 여부: " + (authorization != null));
+                            System.out.println("인증 실패 원인: " + authException.getMessage());
+                            response.sendError(HttpStatus.UNAUTHORIZED.value(), "인증이 필요합니다.");
+                        })
+                )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/login").permitAll()
-                .requestMatchers("/api/auth/signup").permitAll()
-                .requestMatchers("/api/weather").permitAll()
-                .requestMatchers("/error").permitAll()
-                .anyRequest().authenticated()
+                    .requestMatchers("/api/auth/login").permitAll()
+                    .requestMatchers("/api/auth/signup").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/weather").permitAll()
+                    .requestMatchers(HttpMethod.GET, "/api/board", "/api/board/*","/api/board/*/comments").permitAll()
+                    .requestMatchers("/error").permitAll()
+                    .requestMatchers("/favicon.ico").permitAll()
+                    .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(Customizer.withDefaults())
