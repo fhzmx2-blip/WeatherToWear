@@ -50,9 +50,38 @@ public class BoardServiceImpl implements BoardService {
 
         return result;
     }
+    //마이페이지용 오버로딩
+    public Map<String, Object> getBoardList(
+            String searchType, String keyword, int page, String memberId) {
+
+        if (searchType == null ||
+                !List.of("all", "title", "content", "writer").contains(searchType)) {
+            throw new IllegalArgumentException("올바르지 않은 검색 유형입니다.");
+        }
+
+        int pageSize = 10;
+        int blockSize = 10;
+        int totalCount = boardMapper.countBoardList(searchType, keyword, memberId);
+
+        int[] pageInfo = pagination(page, pageSize, blockSize, totalCount);
+
+        List<BoardVO> list = boardMapper.selectBoardList(
+                searchType, keyword, pageSize, pageInfo[4], memberId
+        );
+
+        Map<String, Object> result = new java.util.HashMap<>();
+        result.put("list", list);
+        result.put("currentPage", pageInfo[0]);
+        result.put("totalPage", pageInfo[1]);
+        result.put("startPage", pageInfo[2]);
+        result.put("endPage", pageInfo[3]);
+
+        return result;
+    }
 
     @Override
     public BoardVO getBoardDetail(Long boardId) {
+        boardMapper.updateViewCount(boardId);
         BoardVO board = boardMapper.selectBoardDetail(boardId);
 
         if (board == null) {
@@ -284,5 +313,29 @@ public class BoardServiceImpl implements BoardService {
         int offset = (currentPage - 1) * pageSize;
 
         return new int[]{currentPage, totalPage, startPage, endPage, offset};
+    }
+
+
+    @Override
+    public Map<String, Object> getMyCommentList(String memberId, int page) {
+        int pageSize = 20;
+        int blockSize = 10;
+
+        int totalCount = boardMapper.countMyCommentList(memberId);
+
+        int[] pageInfo = pagination(page, pageSize, blockSize, totalCount);
+
+        List<CommentVO> list = boardMapper.selectMyCommentList(
+                memberId, pageSize, pageInfo[4]
+        );
+
+        Map<String, Object> result = new java.util.HashMap<>();
+        result.put("list", list);
+        result.put("currentPage", pageInfo[0]);
+        result.put("totalPage", pageInfo[1]);
+        result.put("startPage", pageInfo[2]);
+        result.put("endPage", pageInfo[3]);
+
+        return result;
     }
 }

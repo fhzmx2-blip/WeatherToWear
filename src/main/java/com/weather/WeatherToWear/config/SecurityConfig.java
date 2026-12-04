@@ -26,8 +26,6 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            //csrf 보호 기능 유지, 공격에 대비하는 내용은 프론트와의 연결 부분을 만들고 나서 추가
-            //예외 발생 역시 이후에 추가
             .cors(Customizer.withDefaults())
             .csrf(csrf -> {
                 csrf.spa();
@@ -47,15 +45,20 @@ public class SecurityConfig {
                             response.sendError(HttpStatus.UNAUTHORIZED.value(), "인증이 필요합니다.");
                         })
                 )
-            .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/api/auth/login").permitAll()
-                    .requestMatchers("/api/auth/signup").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/weather").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/board", "/api/board/*","/api/board/*/comments").permitAll()
-                    .requestMatchers("/error").permitAll()
-                    .requestMatchers("/favicon.ico").permitAll()
-                    .anyRequest().authenticated()
-            )
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/signup").permitAll()
+
+                        .requestMatchers("/api/board/my/**").authenticated()
+
+                        .requestMatchers(HttpMethod.GET, "/api/weather").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/board", "/api/board/*", "/api/board/*/comments")
+                        .permitAll()
+
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/favicon.ico").permitAll()
+                        .anyRequest().authenticated()
+                )
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(Customizer.withDefaults())
             );

@@ -10,6 +10,7 @@ import java.util.Map;
 
 public interface BoardService {
     Map<String, Object> getBoardList(String searchType, String keyword, int page);
+    Map<String, Object> getBoardList(String searchType, String keyword, int page, String memberId);
     BoardVO getBoardDetail(Long boardId);
     void writeBoard(BoardVO board, String memberId, MultipartFile file);
     void updateBoard(BoardVO board, String memberId, MultipartFile file);
@@ -18,4 +19,6 @@ public interface BoardService {
     Map<String, Object> getCommentList(Long boardId, int page);
     void writeComment(CommentVO comment, String memberId);
     void deleteComment(Long commentId, String memberId);
+
+    Map<String, Object> getMyCommentList(String memberId, int page);
 }

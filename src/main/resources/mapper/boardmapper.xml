@@ -28,6 +28,10 @@
                     </when>
                 </choose>
             </if>
+
+            <if test="memberId != null and memberId != ''">
+                AND board.member_id = #{memberId}
+            </if>
         </where>
     </select>
 
@@ -37,7 +41,7 @@
         SELECT
         board.*,
         ROW_NUMBER() OVER (
-        ORDER BY board.created_at DESC, board.board_id DESC
+        ORDER BY board.created_at ASC, board.board_id DESC
         ) AS board_number
         FROM board
 
@@ -64,6 +68,10 @@
                         AND nickname LIKE CONCAT('%', #{keyword}, '%')
                     </when>
                 </choose>
+            </if>
+
+            <if test="memberId != null and memberId != ''">
+                AND board.member_id = #{memberId}
             </if>
         </where>
 
@@ -116,6 +124,12 @@
         AND member_id = #{memberId}
     </delete>
 
+    <update id="updateViewCount">
+        UPDATE board
+        SET view_count = view_count + 1
+        WHERE board_id = #{board_id}
+    </update>
+
 
 
     <!-- 댓글 -->
@@ -153,6 +167,23 @@
         WHERE comment_id = #{commentId}
         AND member_id = #{memberId}
     </delete>
+
+
+    <select id="countMyCommentList"
+            resultType="int">
+        SELECT COUNT(*)
+        FROM board_comment
+        WHERE member_id = #{memberId}
+    </select>
+
+    <select id="selectMyCommentList"
+            resultType="com.weather.WeatherToWear.vo.CommentVO">
+        SELECT *
+        FROM board_comment
+        WHERE member_id = #{memberId}
+        ORDER BY created_at DESC
+        LIMIT #{pageSize} OFFSET #{offset}
+    </select>
 
 
 </mapper>

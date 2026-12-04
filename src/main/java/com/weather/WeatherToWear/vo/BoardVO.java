@@ -13,6 +13,7 @@ public class BoardVO {
     private String nickname;
     private String title;
     private String content;
+    private int view_count;
 
     private String image_url;
     private String image_public_id;

@@ -41,11 +41,7 @@ public class BoardRestController {
             @RequestPart(value = "file", required = false) MultipartFile file,
             @AuthenticationPrincipal Jwt jwt) {
 
-        boardService.writeBoard(
-                board,
-                jwt.getSubject(),
-                file
-        );
+        boardService.writeBoard(board, jwt.getSubject(), file);
 
         return ResponseEntity.ok().build();
     }
@@ -68,11 +64,7 @@ public class BoardRestController {
 
         board.setBoard_id(boardId);
 
-        boardService.updateBoard(
-                board,
-                jwtMemberId,
-                file
-        );
+        boardService.updateBoard(board, jwtMemberId, file);
 
         return ResponseEntity.ok().build();
     }
@@ -101,9 +93,7 @@ public class BoardRestController {
             @PathVariable Long boardId,
             @RequestParam(defaultValue = "1") int page) {
 
-        return ResponseEntity.ok(
-                boardService.getCommentList(boardId, page)
-        );
+        return ResponseEntity.ok(boardService.getCommentList(boardId, page));
     }
 
     @PostMapping("/{boardId}/comments")
@@ -114,10 +104,7 @@ public class BoardRestController {
 
         comment.setBoard_id(boardId);
 
-        boardService.writeComment(
-                comment,
-                jwt.getSubject()
-        );
+        boardService.writeComment(comment, jwt.getSubject());
 
         return ResponseEntity.ok().build();
     }
@@ -137,5 +124,31 @@ public class BoardRestController {
         boardService.deleteComment(commentId, jwtMemberId);
 
         return ResponseEntity.ok().build();
+    }
+
+
+    //마이페이지 조회용
+    @GetMapping("/my/posts")
+    public ResponseEntity<Map<String, Object>> getMyBoardList(
+            @RequestParam(defaultValue = "all") String searchType,
+            @RequestParam(defaultValue = "") String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return ResponseEntity.ok(
+                boardService.getBoardList(
+                        searchType, keyword, page, jwt.getSubject()
+                )
+        );
+    }
+
+    @GetMapping("/my/comments")
+    public ResponseEntity<Map<String, Object>> getMyCommentList(
+            @RequestParam(defaultValue = "1") int page,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return ResponseEntity.ok(
+                boardService.getMyCommentList(jwt.getSubject(), page)
+        );
     }
 }

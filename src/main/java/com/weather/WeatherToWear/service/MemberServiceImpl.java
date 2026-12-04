@@ -1,9 +1,7 @@
 package com.weather.WeatherToWear.service;
 
 import com.weather.WeatherToWear.config.JwtTokenProvider;
-import com.weather.WeatherToWear.dto.LoginRequest;
-import com.weather.WeatherToWear.dto.LoginResponse;
-import com.weather.WeatherToWear.dto.SignupRequest;
+import com.weather.WeatherToWear.dto.*;
 import com.weather.WeatherToWear.mapper.MemberMapper;
 import com.weather.WeatherToWear.vo.MemberVO;
 import lombok.RequiredArgsConstructor;
@@ -85,6 +83,82 @@ public class MemberServiceImpl implements MemberService {
 
         if (result == 0) {
             throw new IllegalArgumentException("탈퇴할 회원 정보를 찾을 수 없습니다.");
+        }
+    }
+
+    @Override
+    public MemberInfoResponse getMyInfo(String memberId) {
+        MemberVO member = memberMapper.findByMemberId(memberId);
+
+        if (member == null) {
+            throw new IllegalArgumentException("회원 정보를 찾을 수 없습니다.");
+        }
+
+        return new MemberInfoResponse(member);
+    }
+
+    @Override
+    public void updateMyInfo(UpdateMyInfoRequest request, String memberId) {
+
+        if (request.getNickname() == null ||
+                request.getNickname().isBlank() ||
+                request.getNickname().length() > 10) {
+            throw new IllegalArgumentException("닉네임은 1~10자로 입력해 주세요.");
+        }
+
+        if (request.getGender() == null || request.getGender().isBlank()) {
+            throw new IllegalArgumentException("성별을 선택해 주세요.");
+        }
+
+        if (request.getRegion_code() == null || request.getRegion_code().isBlank()) {
+            throw new IllegalArgumentException("지역을 선택해 주세요.");
+        }
+
+        MemberVO member = new MemberVO();
+        member.setNickname(request.getNickname());
+        member.setGender(request.getGender());
+        member.setRegion_code(request.getRegion_code());
+
+        String currentPassword = request.getCurrentPassword();
+        String newPassword = request.getNewPassword();
+
+        // 비밀번호 변경을 요청한 경우에만 검증
+        if ((currentPassword != null && !currentPassword.isBlank()) ||
+                (newPassword != null && !newPassword.isBlank())) {
+
+            if (currentPassword == null || currentPassword.isBlank()) {
+                throw new IllegalArgumentException("현재 비밀번호를 입력해 주세요.");
+            }
+
+            MemberVO existingMember = memberMapper.findByMemberId(memberId);
+
+            if (existingMember == null) {
+                throw new IllegalArgumentException("회원 정보를 찾을 수 없습니다.");
+            }
+
+            // 현재 비밀번호 확인
+            if (!passwordEncoder.matches(currentPassword, existingMember.getPassword())) {
+                throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
+            }
+
+            // 새 비밀번호 검증
+            if (newPassword == null || !newPassword.matches(PASSWORD_PATTERN)) {
+                throw new IllegalArgumentException("새 비밀번호는 영문, 숫자, 특수문자를 사용해 4~18자로 입력해 주세요.");
+            }
+
+            if (passwordEncoder.matches(newPassword, existingMember.getPassword())) {
+                throw new IllegalArgumentException("기존 비밀번호와 다른 비밀번호를 입력해 주세요.");
+            }
+
+            member.setPassword(passwordEncoder.encode(newPassword));
+        }
+
+        member.setMember_id(memberId);
+
+        int result = memberMapper.updateMyInfo(member);
+
+        if (result == 0) {
+            throw new IllegalArgumentException("회원정보 수정에 실패했습니다.");
         }
     }
 }

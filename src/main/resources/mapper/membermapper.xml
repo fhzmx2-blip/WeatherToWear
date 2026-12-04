@@ -39,4 +39,18 @@
         WHERE member_id = #{memberId}
     </delete>
 
+
+    <update id="updateMyInfo">
+        UPDATE member
+        <set>
+            nickname = #{nickname},
+            gender = #{gender},
+            region_code = #{region_code},
+            <if test="password != null and password != ''">
+                password = #{password},
+            </if>
+        </set>
+        WHERE member_id = #{member_id}
+    </update>
+
 </mapper>
