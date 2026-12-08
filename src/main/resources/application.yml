@@ -17,3 +17,9 @@ cloudinary:
   cloud-name: ekfbpizi
   api-key: 727582415944147
   api-secret: ${IMG_KEY}
+postgres:
+  datasource:
+    url: ${DB2_URL}
+    username: ${DB2_USERNAME}
+    password: ${DB2_PASSWORD}
+    driver-class-name: org.postgresql.Driver

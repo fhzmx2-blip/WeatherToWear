@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.weather.WeatherToWear.postgres.mapper.ClosetMapper">
+
+    <insert id="insertClothing"
+            parameterType="com.weather.WeatherToWear.vo.MemberClothingVO">
+        INSERT INTO member_clothing (
+            member_id,
+            category_code,
+            clothing_name,
+            description
+        )
+        VALUES (
+            #{member_id},
+            #{category_code},
+            #{clothing_name},
+            #{description}
+        )
+    </insert>
+
+    <select id="getMyClothing"
+            resultType="com.weather.WeatherToWear.vo.MemberClothingVO">
+        SELECT
+            closet_id,
+            member_id,
+            category_code,
+            clothing_name,
+            description,
+            created_at
+        FROM member_clothing
+        WHERE member_id = #{member_id}
+
+        <choose>
+            <when test="sort == 'category'">
+                ORDER BY category_code ASC, clothing_name ASC
+            </when>
+            <when test="sort == 'name'">
+                ORDER BY clothing_name ASC
+            </when>
+            <when test="sort == 'date'">
+                ORDER BY created_at DESC
+            </when>
+            <otherwise>
+                ORDER BY created_at DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <delete id="deleteClothing">
+        DELETE FROM member_clothing
+        WHERE closet_id = #{closet_id}
+        AND member_id = #{member_id}
+    </delete>
+
+</mapper>
