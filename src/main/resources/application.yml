@@ -23,3 +23,6 @@ postgres:
     username: ${DB2_USERNAME}
     password: ${DB2_PASSWORD}
     driver-class-name: org.postgresql.Driver
+gemini:
+  api-key: ${GEMINI_KEY}
+  model: gemini-3.8-flash

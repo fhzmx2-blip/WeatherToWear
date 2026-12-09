@@ -52,6 +52,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/board/my/**").authenticated()
 
                         .requestMatchers(HttpMethod.GET, "/api/weather").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/recommend/weather").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/board", "/api/board/*", "/api/board/*/comments")
                         .permitAll()
 
