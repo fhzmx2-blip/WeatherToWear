@@ -5,24 +5,42 @@
 
 <mapper namespace="com.weather.WeatherToWear.postgres.mapper.ClosetMapper">
 
+    <resultMap id="clothingResultMap" type="com.weather.WeatherToWear.vo.MemberClothingVO">
+
+        <id property="closet_id" column="closet_id"/>
+
+        <result property="member_id" column="member_id"/>
+        <result property="category_code" column="category_code"/>
+        <result property="clothing_name" column="clothing_name"/>
+        <result property="description" column="description"/>
+        <result property="created_at" column="created_at"/>
+
+        <result property="embedding" column="embedding"
+                typeHandler="com.weather.WeatherToWear.postgres.typehandler.VectorTypeHandler"/>
+
+    </resultMap>
+
+
     <insert id="insertClothing"
             parameterType="com.weather.WeatherToWear.vo.MemberClothingVO">
         INSERT INTO member_clothing (
             member_id,
             category_code,
             clothing_name,
-            description
+            description,
+            embedding
         )
         VALUES (
             #{member_id},
             #{category_code},
             #{clothing_name},
-            #{description}
+            #{description},
+            #{embedding, typeHandler=com.weather.WeatherToWear.postgres.typehandler.VectorTypeHandler}
         )
     </insert>
 
-    <select id="getMyClothing"
-            resultType="com.weather.WeatherToWear.vo.MemberClothingVO">
+
+    <select id="getMyClothing" resultMap="clothingResultMap">
         SELECT
             closet_id,
             member_id,
@@ -54,5 +72,59 @@
         WHERE closet_id = #{closet_id}
         AND member_id = #{member_id}
     </delete>
+
+
+    <select id="getMyClothingPage" resultMap="clothingResultMap">
+        SELECT
+            closet_id,
+            member_id,
+            category_code,
+            clothing_name,
+            description,
+            created_at
+        FROM member_clothing
+        WHERE member_id = #{member_id}
+
+        <choose>
+            <when test="sort == 'category'">
+                ORDER BY category_code ASC, clothing_name ASC, closet_id DESC
+            </when>
+            <when test="sort == 'name'">
+                ORDER BY clothing_name ASC, closet_id DESC
+            </when>
+            <when test="sort == 'date'">
+                ORDER BY created_at DESC, closet_id DESC
+            </when>
+            <otherwise>
+                ORDER BY created_at DESC, closet_id DESC
+            </otherwise>
+        </choose>
+
+        LIMIT #{pageSize}
+        OFFSET #{offset}
+    </select>
+
+    <select id="countMyClothing" resultType="int">
+        SELECT COUNT(*)
+        FROM member_clothing
+        WHERE member_id = #{member_id}
+    </select>
+
+
+
+    <select id="searchSimilarClothing" resultMap="clothingResultMap">
+        SELECT
+            closet_id,
+            member_id,
+            category_code,
+            clothing_name,
+            description,
+            created_at
+        FROM member_clothing
+        WHERE member_id = #{member_id}
+        AND embedding IS NOT NULL
+        ORDER BY embedding &lt;=> #{embedding, typeHandler=com.weather.WeatherToWear.postgres.typehandler.VectorTypeHandler}
+        LIMIT #{limit}
+    </select>
 
 </mapper>

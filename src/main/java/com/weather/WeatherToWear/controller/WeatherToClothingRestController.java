@@ -22,4 +22,22 @@ public class WeatherToClothingRestController {
 
         return ResponseEntity.ok(recommendation);
     }
+
+    @GetMapping("/closet")
+    public ResponseEntity<String> getClosetRecommendation(@RequestParam String regionCode,
+            @RequestParam(required = false) String userPrompt,@AuthenticationPrincipal Jwt jwt) {
+
+        if (jwt == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        String memberId = jwt.getSubject();
+
+        String recommendation =
+                weatherToClothingService.getClosetRecommendation(
+                        regionCode, memberId, userPrompt
+                );
+
+        return ResponseEntity.ok(recommendation);
+    }
 }
