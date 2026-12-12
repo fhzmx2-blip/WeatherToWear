@@ -39,3 +39,8 @@ out/
 
 ### this project ###
 needs.properties
+
+### Docker ###
+.env
+.env.*
+!.env.example
